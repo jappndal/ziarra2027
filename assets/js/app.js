@@ -11,7 +11,9 @@
   const USED_BUNDLE = ['asset-heritage', 'asset-logo-institut', 'asset-logo-akh', 'asset-mosquee'];
   const PHOTO_ID = 'asset-participant';
   const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-  const MAX_BYTES = 30 * 1024 * 1024, MAX_SIDE = 4096;
+  const MAX_BYTES = 30 * 1024 * 1024;
+  /* mémoire : 4096 px de côté au maximum, 2560 px sur les appareils annonçant 2 Go de mémoire ou moins (Android d’entrée de gamme) */
+  const MAX_SIDE = (navigator.deviceMemory && navigator.deviceMemory <= 2) ? 2560 : 4096;
   const ZMIN = 1, ZMAX = 3, OFF_TOP = 0.04; /* zoom ≥ 1 : la photo couvre toujours l’arche ; 0,04 = cadrage par défaut validé (DEF.offY) */
   const PLACE = { FIRST_NAME: 'PRÉNOM', LAST_NAME: 'NOM' };
 
