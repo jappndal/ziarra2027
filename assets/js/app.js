@@ -3,7 +3,7 @@
  * Aucune donnée n’est transmise : pas de requête réseau (CSP connect-src 'none'), pas de stockage de la photo ni du nom. */
 'use strict';
 (function () {
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   const PUBLIC_URL = 'https://jappndal.github.io/ziarra2027/';
   const SHARE_TEXT = 'J’Y SERAI ! Ziarra annuelle 2027 — crée ton affiche ici : ' + PUBLIC_URL;
   const PUBLIC_FORMATS = ['story', 'feed', 'square'];
@@ -17,6 +17,8 @@
 
   const $ = (id) => document.getElementById(id);
   const cvEl = $('cv'), box = $('cvbox');
+  const PUBLIC_MODELS = ['ivory', 'champagne', 'royal'];
+  let model = 'ivory';
   let fmt = 'story', ARCH = null, ready = false, photoURL = null, busyFlag = false;
 
   /* ---------- projet : même séquence qu’un premier lancement de la version PRO, sans données enregistrées ---------- */
@@ -195,7 +197,7 @@
     return true;
   }
   async function renderBlob(type) {
-    await fontsReady();
+    await fontsReady(); if (S.model === 'royal') await royalLoad();
     const F = FORMATS[fmt], c = document.createElement('canvas'); c.width = F.w; c.height = F.h;
     Render.draw(c.getContext('2d'), F.w, F.h, false, fmt);
     const blob = await new Promise((r) => c.toBlob(r, type, type === 'image/jpeg' ? PROJ.exportSettings.jpegQuality : undefined));
@@ -247,6 +249,20 @@
   });
 
   /* ---------- démarrage ---------- */
+  /* ---------- modèles : même application qu’un preset de la version PRO (couleurs, options) ; nom, photo et cadrage conservés ---------- */
+  ROYAL_DIR = IMG_DIR;
+  async function setModel(m) {
+    if (!PUBLIC_MODELS.includes(m) || !PRESETS[m]) return;
+    model = m;
+    document.querySelectorAll('[data-model]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.model === m)));
+    if (m === 'royal') { msg('modelMsg', 'Chargement du modèle…'); try { await royalLoad(); } catch (e) {} if (model !== m) return; msg('modelMsg', ROYAL_IMG.v && ROYAL_IMG.h && ROYAL_IMG.arch ? '' : 'Images du modèle indisponibles : vérifie ta connexion puis réessaie.', !(ROYAL_IMG.v && ROYAL_IMG.h && ROYAL_IMG.arch)); }
+    else msg('modelMsg', '');
+    const p = PRESETS[m]; S.C = clone(p.C);
+    for (const k of PRESET_KEYS) if (k in p) { if (LAYER_TOGGLES[k]) { const L = Layers.byId(LAYER_TOGGLES[k]); if (L) L.visible = !!p[k]; } else S[k] = p[k]; }
+    S.preset = m; preview(); clampCrop(); preview();
+  }
+  document.querySelectorAll('[data-model]').forEach((b) => b.addEventListener('click', () => setModel(b.dataset.model)));
+
   applyText(); setPhotoUI(false);
   Promise.all([fontsReady(), loadBundle()]).then(([, ok]) => {
     ready = true; bindAssets(); $('loading').hidden = true; preview();
@@ -257,6 +273,6 @@
   window.__akpub = Object.freeze({
     version: APP_VERSION, S: () => S, user: () => Object.assign({}, user), fmt: () => fmt, arch: () => ARCH,
     render: async (f, type) => { const p = fmt; fmt = f || fmt; try { const b = await renderBlob(type || 'image/png'); return b; } finally { fmt = p; } },
-    ready: () => ready
+    ready: () => ready, model: () => model, setModel: (m) => setModel(m)
   });
 })();

@@ -40,6 +40,11 @@ button,input{font:inherit;color:inherit}
 h1{font-family:Cinzel,serif;font-weight:800;color:var(--gold);font-size:19px;text-wrap:balance;line-height:1.25;margin:0 0 10px;letter-spacing:.02em}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .lab{display:block;font-weight:700;color:var(--gold2);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.models button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px 8px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.18);font-size:12px;font-weight:700;line-height:1.2;text-align:center;min-height:44px}
+.models img{width:100%;max-width:110px;height:auto;aspect-ratio:9/16;border-radius:6px;background:var(--em2);display:block}
+.models em{display:block;font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--em2);background:var(--gold);border-radius:999px;padding:1px 6px;margin:3px auto 0;width:max-content}
+.models button[aria-checked=true]{border-color:var(--gold);background:rgba(200,169,107,.16);box-shadow:0 0 0 2px var(--gold) inset}
 .pick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:12px;border:1.5px dashed var(--gold);background:rgba(200,169,107,.08);font-weight:700;cursor:pointer}
 .pick:focus-within,#photo:focus-visible+.pick{outline:2px solid var(--gold2);outline-offset:2px}
 .fld{display:block;margin-bottom:10px}
